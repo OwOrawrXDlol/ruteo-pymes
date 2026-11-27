@@ -27,4 +27,10 @@ Otros archivos (de `obtener_rutas.py`, con OpenStreetMap; se corre una vez y nec
 `lugares.csv` (engorda y orígenes), `distancias.csv` (km y horas por carretera) y `rutas.json` (trazos para
 el mapa). La engorda se ubicó en José Cardel (Nominatim no encuentra el km 226 exacto).
 
+Tráfico en carretera (de `obtener_alternas.py`, también con OpenStreetMap):
+`rutas_alternas.json` (por cada origen, la ruta principal y sus alternas por otros corredores: costera por
+San Andrés Tuxtla, Tuxtepec, Huimanguillo, Jonuta, Teapa, Coatzacoalcos) e `incidentes_carretera.csv`
+(incidentes de ejemplo sobre la ruta principal, con el municipio según OpenStreetMap; las horas que
+detiene cada uno son supuestos).
+
 Para regenerarlo: `.venv/bin/python data/ejemplo_ganadero/generar_ganadero.py`

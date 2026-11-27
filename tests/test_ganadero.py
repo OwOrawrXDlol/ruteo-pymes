@@ -242,13 +242,8 @@ def test_comparacion_con_ruteo():
 # --- Pantalla ---
 
 def test_pestana_rancho_ramada():
-    from streamlit.testing.v1 import AppTest
-    from conftest import abrir
-    app = AppTest.from_file(str(RAIZ / "app.py"), default_timeout=180)
-    app.run()
-    abrir(app, "🐄 Rancho Ramada")
-    assert not app.exception
-    pestana = app.tabs[4]
+    app = abrir_rancho()
+    pestana = app.tabs[0]
     etiquetas = [m.label for m in pestana.metric]
     assert etiquetas[:5] == ["Costo del año", "Viajes", "Días de retraso", "Merma", "Fletes contratados"]
     assert any("Rancho Ramada" in c.value for c in pestana.caption)
@@ -259,27 +254,26 @@ def test_pestana_rancho_ramada():
     # La barra de merma (al final) cambia la merma de arriba y aparece la línea de ajustados
     antes = next(m.value for m in pestana.metric if m.label == "Merma")
     pestana.slider(key="g_merma_dia").set_value(2.0).run()
-    pestana = app.tabs[4]
+    pestana = app.tabs[0]
     assert next(m.value for m in pestana.metric if m.label == "Merma") != antes
     assert any("Merma de peso por día de espera 2.0 %" in c.value for c in pestana.caption)
     # Más lotes chicos y más desvío permitido: el ruteo junta más viajes
     viajes = next(m.value for m in pestana.metric if m.label == "Viajes")
     pestana.slider(key="g_pct_parcial").set_value(40).run()
-    app.tabs[4].slider(key="g_max_desvio_km").set_value(300).run()
-    assert next(m.value for m in app.tabs[4].metric if m.label == "Viajes") != viajes
+    app.tabs[0].slider(key="g_max_desvio_km").set_value(300).run()
+    assert next(m.value for m in app.tabs[0].metric if m.label == "Viajes") != viajes
     # Volver a los valores base
-    app.tabs[4].button(key="g_restablecer").click().run()
-    assert not any(c.value.startswith("Parámetros ajustados") for c in app.tabs[4].caption)
+    app.tabs[0].button(key="g_restablecer").click().run()
+    assert not any(c.value.startswith("Parámetros ajustados") for c in app.tabs[0].caption)
 
 
 # --- Mejoras (docs/Mejoras_programa_Rancho_Ramada.pdf) ---
 
 def abrir_rancho():
+    """La app (app.py) ya solo tiene Rancho Ramada: pestaña 0 = resultados, pestaña 1 = tráfico."""
     from streamlit.testing.v1 import AppTest
-    from conftest import abrir
-    app = AppTest.from_file(str(RAIZ / "app.py"), default_timeout=240)
+    app = AppTest.from_file(str(RAIZ / "app.py"), default_timeout=300)
     app.run()
-    abrir(app, "🐄 Rancho Ramada")
     assert not app.exception
     return app
 
@@ -287,7 +281,7 @@ def abrir_rancho():
 def test_textos_con_pesos_no_se_vuelven_formula():
     # Cambio 1: dos $ en un mismo texto de Markdown se leen como LaTeX; deben ir escapados (\$)
     app = abrir_rancho()
-    t = app.tabs[4]
+    t = app.tabs[0]
     textos = [c.value for c in t.caption] + [m.value for m in t.markdown] + [i.value for i in t.info]
     for texto in textos:
         sin_escapar = texto.replace(r"\$", "")
@@ -297,7 +291,7 @@ def test_textos_con_pesos_no_se_vuelven_formula():
 def test_escenario_d_y_costos_en_la_tabla():
     # Cambios 3 y 6: D · Información perfecta aparece, y la tabla trae los costos y el ahorro contra A
     app = abrir_rancho()
-    tabla = next(d.value for d in app.tabs[4].dataframe if "Costo total" in d.value.index)
+    tabla = next(d.value for d in app.tabs[0].dataframe if "Costo total" in d.value.index)
     assert list(tabla.columns) == ["A · Actual", "B · Pronóstico", "C · Pronóstico + ruteo", "D · Información perfecta"]
     for fila in ("Costo total", "Ahorro contra A", "Costo de fletes", "Costo de merma"):
         assert fila in tabla.index
@@ -307,16 +301,16 @@ def test_escenario_d_y_costos_en_la_tabla():
 def test_aviso_cuando_b_es_igual_a_a():
     # Cambio 4: con los valores base B = A y se explica; con sobrecosto de urgencia B ya actúa y no hay aviso
     app = abrir_rancho()
-    avisos = [i.value for i in app.tabs[4].info]
+    avisos = [i.value for i in app.tabs[0].info]
     assert any("sale igual que hoy" in a for a in avisos)
-    app.tabs[4].slider(key="g_sobrecosto").set_value(17_000).run()
-    assert not any("sale igual que hoy" in i.value for i in app.tabs[4].info)
+    app.tabs[0].slider(key="g_sobrecosto").set_value(17_000).run()
+    assert not any("sale igual que hoy" in i.value for i in app.tabs[0].info)
 
 
 def test_merma_con_delta_y_colores():
     # Cambio 7: Merma con su delta en pesos; retraso y merma en rojo cuando suben (delta_color inverse)
     app = abrir_rancho()
-    metricas = {m.label: m for m in app.tabs[4].metric}
+    metricas = {m.label: m for m in app.tabs[0].metric}
     assert metricas["Merma"].delta.startswith(("+$", "-$"))
     for nombre in ("Días de retraso", "Merma"):        # los dos suben con los valores base: deben ir en rojo
         assert metricas[nombre].delta.startswith("+")
@@ -327,7 +321,7 @@ def test_merma_con_delta_y_colores():
 def test_tabla_de_modelos_en_porcentaje():
     # Cambio 8: la tabla del pronóstico ya no trae "WAPE por origen" y los valores van × 100
     app = abrir_rancho()
-    t = next(d.value for d in app.tabs[4].dataframe if "Modelo" in d.value.columns)
+    t = next(d.value for d in app.tabs[0].dataframe if "Modelo" in d.value.columns)
     assert "WAPE por origen" not in t.columns
     assert t["WAPE semanal (prueba)"].between(1, 100).all()
 
@@ -341,18 +335,12 @@ def test_combinaciones_del_mapa():
     assert any(n > 1 for n in juntas.values())          # hay combinaciones repetidas
 
 
-def test_barra_lateral_del_rancho_y_se_conservan_los_controles():
-    # Cambio 10: en la pestaña del rancho la barra lateral muestra al rancho; al salir, los controles vuelven
-    from streamlit.testing.v1 import AppTest
-    from conftest import abrir
-    app = AppTest.from_file(str(RAIZ / "app.py"), default_timeout=240)
-    app.run()
-    app.sidebar.radio(key="origen_datos").set_value("Mis datos").run()
-    abrir(app, "🐄 Rancho Ramada")
+def test_la_app_solo_tiene_rancho_ramada():
+    # La app publicada solo tiene Rancho Ramada; la barra lateral muestra al rancho (cambio 10)
+    app = abrir_rancho()
+    assert [t.label for t in app.tabs] == ["🐄 Rancho Ramada", "🚦 Tráfico en carretera"]
     textos = " ".join(c.value for c in app.sidebar.caption)
     assert "3 jaulas propias" in textos and "camionetas" not in textos
-    abrir(app, "🗺️ Rutas de un día")
-    assert app.sidebar.radio(key="origen_datos").value == "Mis datos"
 
 
 def test_validar_ordenes_de_la_empresa():
@@ -388,15 +376,15 @@ def test_subir_ordenes_de_la_empresa_en_la_pantalla():
     app = abrir_rancho()
     o = g.del_periodo(g.generar_ordenes(), date(2026, 10, 5), 4)
     csv = o.drop(columns=["fecha_aviso", "flete_mxn", "proveedor"]).to_csv(index=False).encode()
-    app.tabs[4].file_uploader(key="g_archivo").upload("ordenes.csv", csv, "text/csv")
+    app.tabs[0].file_uploader(key="g_archivo").upload("ordenes.csv", csv, "text/csv")
     app.run()
     assert not app.exception
-    t = app.tabs[4]
+    t = app.tabs[0]
     assert any(c.value.startswith(f"Con las órdenes de la empresa ({len(o)} órdenes)") for c in t.caption)
     assert next(m.label for m in t.metric) == "Costo del periodo"
     # La merma medida reemplaza a la barra
     t.number_input(key="g_merma_medida").set_value(1.5).run()
-    assert any("Merma medida por la empresa 1.50 %" in c.value for c in app.tabs[4].caption)
+    assert any("Merma medida por la empresa 1.50 %" in c.value for c in app.tabs[0].caption)
 
 
 def test_descargas():
@@ -405,13 +393,13 @@ def test_descargas():
     res = v.calcular(tuple(sorted(g.BASE.items())), None)
     assert v.mapa_png(res)[:8] == b"\x89PNG\r\n\x1a\n"
     app = abrir_rancho()
-    etiquetas = [b.label for b in app.tabs[4].get("download_button")]
+    etiquetas = [b.label for b in app.tabs[0].get("download_button")]
     assert etiquetas == ["Escenarios (CSV)", "Mapa de rutas (PNG)", "Mapa interactivo (HTML)", "Logo", "Foto del ganado"]
 
 
 def test_calendario_en_espanol():
     # Cambio 2: el eje de días del calendario se arma en español (Vega pondría "Mon 03")
     app = abrir_rancho()
-    specs = [str(c.proto.spec) for c in app.tabs[4].get("vega_lite_chart")]
+    specs = [str(c.proto.spec) for c in app.tabs[0].get("vega_lite_chart")]
     calendarios = [s for s in specs if "recurso" in s]
     assert calendarios and all("'lun'" in s and "day(datum.value)" in s for s in calendarios)

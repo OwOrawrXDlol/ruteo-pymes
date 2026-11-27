@@ -615,27 +615,33 @@ def barra_lateral():
     st.sidebar.markdown("**🐄 Rancho Ramada**")
     st.sidebar.caption("3 jaulas propias · viaje redondo de 3 días · permisos de 5 días · fletera apartada con una "
                        "semana · engorda en Cardel, Ver.")
-    st.sidebar.caption("Los parámetros de esta pestaña están al final de la página, en «Ajustar parámetros». Los "
-                       "controles de las demás pestañas reaparecen al salir de aquí, con sus valores.")
+    st.sidebar.caption("Los parámetros están al final de la pestaña 🐄 Rancho Ramada, en «Ajustar parámetros»; "
+                       "la pestaña 🚦 Tráfico en carretera usa los mismos.")
 
 
 # --- La pestaña ---
+
+def datos_en_uso():
+    """Lo que usan las dos pestañas: (supuestos, resultados, contenido del archivo o None, periodo,
+    órdenes, problemas del archivo, si son de la empresa)."""
+    contenido = contenido_subido()
+    ordenes, problemas, de_empresa = leer_fuente(contenido)
+    if problemas:          # el archivo de la empresa tiene errores: se sigue con las órdenes de ejemplo
+        contenido, (ordenes, _, de_empresa) = None, leer_fuente(None)
+    pron = _pronostico(contenido)
+    s = parametros()
+    res = calcular(tuple(sorted(s.items())), contenido)
+    return s, res, contenido, (pron["inicio"], pron["semanas"]), ordenes, problemas, de_empresa
+
 
 def pagina():
     encabezado()
     st.image(str(FOTO), width="stretch")
     st.caption(CREDITO)
 
-    contenido = contenido_subido()
-    ordenes, problemas, de_empresa = leer_fuente(contenido)
-    if problemas:          # el archivo de la empresa tiene errores: se sigue con las órdenes de ejemplo
-        contenido, (ordenes, _, de_empresa) = None, leer_fuente(None)
-    elif de_empresa:
+    s, res, contenido, periodo, ordenes, problemas, de_empresa = datos_en_uso()
+    if de_empresa:
         st.caption(f"Con las órdenes de la empresa ({len(ordenes)} órdenes).")
-    periodo = (_pronostico(contenido)["inicio"], _pronostico(contenido)["semanas"])
-
-    s = parametros()
-    res = calcular(tuple(sorted(s.items())), contenido)
     cifras(res, periodo)
     ajustados(s, de_empresa)
     tabla_curva = curva(s, contenido)

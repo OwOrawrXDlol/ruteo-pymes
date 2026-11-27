@@ -15,7 +15,7 @@ def boton(app, etiqueta):
 
 
 def test_cuatro_acciones_para_ver_mi_ahorro():
-    app = AppTest.from_file(str(RAIZ / "app.py"), default_timeout=600)
+    app = AppTest.from_file(str(RAIZ / "app_reparto.py"), default_timeout=600)
     app.run()
     # Preparación (no cuenta como acción del usuario): una semana y 1 s para que la prueba sea corta
     app.sidebar.number_input(key="semanas_prueba").set_value(1)

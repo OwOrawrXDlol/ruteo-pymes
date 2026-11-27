@@ -1,0 +1,5 @@
+nombre,lat,lon,tipo,horas,cerrado
+"Accidente en la carretera, Cosamaloapan de Carpio, Ver.",18.33631,-95.82453,accidente,3.0,no
+"Bloqueo en la carretera, Ixhuatlán del Sureste, Ver.",18.01012,-94.40647,bloqueo,12.0,sí
+"Inundación en la carretera, Macuspana, Tab.",17.66509,-92.42799,inundación,24.0,sí
+"Obra en la carretera, Cotaxtla, Ver.",18.81779,-96.38872,obra,1.5,no

@@ -1,8 +1,15 @@
-# Ruteo de última milla para PYMES (demo)
+# Rancho Ramada: pronóstico de demanda + ruteo de jaulas
 
-Demo del proyecto "Modelo predictivo de demanda integrado con VRP para última milla en PYMES" (ITP).
-Carga los pedidos de una PYME, arma rutas con Google OR-Tools, las muestra en un mapa y compara
-km, costo y fletes urgentes en cuatro escenarios (E1 a E4).
+App del proyecto "Modelo predictivo de demanda integrado con optimización de rutas (VRP) para el acopio de
+ganado en PYMES" (ITP), aplicado a Rancho Ramada. Dos pestañas:
+
+- **🐄 Rancho Ramada:** escenarios del año (actual, pronóstico, pronóstico + ruteo, información perfecta),
+  rutas por carretera, calendario de jaulas, órdenes de compra, parámetros ajustables y descargas.
+- **🚦 Tráfico en carretera:** si hay un accidente, bloqueo o inundación en el camino de una jaula, compara lo
+  que pasa hoy (la jaula espera) contra lo que haría el sistema (se desvía por una alterna si conviene).
+
+La versión anterior, de reparto urbano con el caso de estudio del artículo, sigue en `app_reparto.py`
+(`.venv/bin/streamlit run app_reparto.py`); ya no se publica.
 
 ## Cómo arrancar
 
@@ -21,14 +28,14 @@ uv pip install --python .venv/bin/python -r requirements.txt
 .venv/bin/streamlit run app.py
 ```
 
-## Recalcular con tráfico (pestaña 🚦, prueba de concepto)
+## Tráfico en carretera (pestaña 🚦)
 
-Funciona sin internet con **incidentes simulados** (clic en el mapa o lista de `data/incidentes_ejemplo.csv`).
-Para usar **TomTom en vivo** (opcional):
+Funciona sin internet con **incidentes de ejemplo** (`data/ejemplo_ganadero/incidentes_carretera.csv`) o
+puestos a mano sobre una ruta. Para usar **TomTom en vivo** (opcional):
 
 1. Crea una cuenta gratuita en <https://developer.tomtom.com> y copia tu clave.
 2. Copia `.env.example` como `.env` y pon la clave: `TOMTOM_API_KEY=...`. El archivo `.env` no se comparte.
-3. Reinicia la app y elige "TomTom en vivo" en la pestaña 🚦 Tráfico (demo).
+3. Reinicia la app y elige "TomTom en vivo" en la pestaña 🚦 Tráfico en carretera.
 
 El plan gratuito de TomTom da una cuota **mensual** por API (Routing 20,000; incidentes 2,500;
 Matrix 2,500). La app guarda cada consulta 5 minutos en `.cache_tomtom/` y muestra cuánto llevas usado.
@@ -39,6 +46,7 @@ Matrix 2,500). La app guarda cada consulta 5 minutos en `.cache_tomtom/` y muest
 |-----------------|------------------------------------------------------------------|
 | `src/`          | código: carga, distancias, ruteo, escenarios                     |
 | `data/`         | datos reales de la empresa (cuando lleguen)                      |
+| `data/ejemplo_ganadero/` | órdenes, rutas por carretera y alternas de Rancho Ramada (ver su `LEEME.md`) |
 | `data/ejemplo/` | datos **inventados** que usan las pruebas (ver `data/ejemplo/LEEME.md`) |
 | `docs/`         | artículo de referencia, guía del proyecto y explicación          |
 | `tests/`        | pruebas automáticas (pytest)                                     |

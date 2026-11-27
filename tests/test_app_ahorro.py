@@ -36,7 +36,7 @@ def test_patrones_sin_hora_no_fallan():
 
 
 def test_pestana_con_el_caso_de_estudio():
-    app = AppTest.from_file(str(RAIZ / "app.py"), default_timeout=300)
+    app = AppTest.from_file(str(RAIZ / "app_reparto.py"), default_timeout=300)
     app.run()
     assert app.sidebar.radio[0].value == "Caso de estudio (demostración)"
     assert not app.exception
